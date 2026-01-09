@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Command Center - Marketing Hub{% endblock %}
+
+{% block content %}
+<div class="page-container medium">
+    <div class="space-y-10">
+
+        <!-- Command Section -->
+        <section class="space-y-6">
+            <div class="page-header">
+                <h1 class="heading-1">Command Center</h1>
+                <p class="subtitle">Manage your marketing swipe file and resources.</p>
+            </div>
+
+            <!-- Command Bar -->
+            <form action="{{ url_for('search') }}" method="get" class="command-bar">
+                <div class="command-bar-inner">
+                    <svg class="command-bar-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" name="q" placeholder="Search your content library..." autocomplete="off">
+                    <span class="command-bar-hint">Enter</span>
+                </div>
+            </form>
+
+            <!-- Quick Filters -->
+            <div class="filter-row">
+                <a href="{{ url_for('browse') }}" class="btn btn-pill active">All</a>
+                <a href="{{ url_for('browse', type='tweet') }}" class="btn btn-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+                    Tweets
+                </a>
+                <a href="{{ url_for('browse', type='youtube') }}" class="btn btn-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+                    YouTube
+                </a>
+                <a href="{{ url_for('browse', type='article') }}" class="btn btn-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+                    Articles
+                </a>
+            </div>
+        </section>
+
+        <!-- Recent Captures Grid -->
+        <section class="space-y-4">
+            <div class="section-header">
+                <h2 class="section-label">Recent Captures</h2>
+                <a href="{{ url_for('browse') }}" class="view-all">
+                    View All
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            <div class="content-grid" style="grid-template-columns: repeat(3, 1fr);">
+                {% if recent_items %}
+                    {% for item in recent_items %}
+                    <a href="{{ url_for('view_item', id=item.id) }}" class="content-card">
+                        <div class="type-badge {{ item.content_type }}">{{ item.content_type }}</div>
+                        <div class="card-thumbnail">
+                            {% if item.thumbnail_url %}
+                            <img src="{{ item.thumbnail_url }}" alt="{{ item.title or 'Thumbnail' }}">
+                            {% else %}
+                            <div class="card-thumbnail-placeholder">
+                                <div class="card-thumbnail-icon">{{ item.content_type[0]|upper }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <h3 class="card-title">{{ item.title or item.text[:60] + '...' if item.text else 'Untitled' }}</h3>
+                            <div class="card-meta">
+                                <span class="card-author">{{ item.author or 'Unknown' }}</span>
+                                <span>{{ item.created_at.strftime('%b %d') }}</span>
+                            </div>
+                        </div>
+                        <div class="card-accent {{ item.content_type }}"></div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                <div class="empty-state" style="grid-column: span 3;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <h2>No content yet</h2>
+                    <p>Start building your swipe file by adding your first piece of content.</p>
+                    <a href="{{ url_for('add') }}" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        Add Content
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="space-y-4">
+            <h2 class="section-label">Quick Actions</h2>
+
+            <div class="resource-list">
+                <a href="{{ url_for('add') }}" class="resource-item">
+                    <div class="resource-icon" style="background-color: hsl(var(--muted));">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                    </div>
+                    <div class="resource-content">
+                        <div class="resource-title">Add New Content</div>
+                        <div class="resource-meta">
+                            <span>Paste a URL to extract content automatically</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('browse', category='Viral Tweets') }}" class="resource-item">
+                    <div class="resource-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1DA1F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+                    </div>
+                    <div class="resource-content">
+                        <div class="resource-title">Browse Viral Tweets</div>
+                        <div class="resource-meta">
+                            <span>Tweets that went viral</span>
+                            <span class="dot">&#8226;</span>
+                            <span class="category-tag">Viral Tweets</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('browse', category='Marketing Strategies & Resources') }}" class="resource-item">
+                    <div class="resource-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                    </div>
+                    <div class="resource-content">
+                        <div class="resource-title">Marketing Strategies & Resources</div>
+                        <div class="resource-meta">
+                            <span>Guides, frameworks, and inspiration</span>
+                            <span class="dot">&#8226;</span>
+                            <span class="category-tag">Resources</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </div>
+</div>
+{% endblock %}

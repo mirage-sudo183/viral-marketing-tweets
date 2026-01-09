@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Browse - Marketing Hub{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header flex items-center justify-between">
+        <div>
+            <h1 class="heading-2">Browse Library</h1>
+            <p class="subtitle">{{ items|length }} item{% if items|length != 1 %}s{% endif %} in your collection</p>
+        </div>
+        <a href="{{ url_for('add') }}" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add Content
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex items-center gap-4 mb-6">
+        <form method="get" class="flex items-center gap-3">
+            <select name="category" class="form-select" style="width: auto; min-width: 200px;" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="type" class="form-select" style="width: auto; min-width: 150px;" onchange="this.form.submit()">
+                <option value="">All Types</option>
+                <option value="tweet" {% if selected_type == 'tweet' %}selected{% endif %}>Tweets</option>
+                <option value="youtube" {% if selected_type == 'youtube' %}selected{% endif %}>YouTube</option>
+                <option value="article" {% if selected_type == 'article' %}selected{% endif %}>Articles</option>
+                <option value="video" {% if selected_type == 'video' %}selected{% endif %}>Videos</option>
+                <option value="audio" {% if selected_type == 'audio' %}selected{% endif %}>Audio</option>
+            </select>
+
+            {% if selected_category or selected_type %}
+            <a href="{{ url_for('browse') }}" class="btn btn-ghost btn-sm">Clear Filters</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if items %}
+    <div class="content-grid">
+        {% for item in items %}
+        <a href="{{ url_for('view_item', id=item.id) }}" class="content-card">
+            <!-- Type Badge -->
+            <div class="type-badge {{ item.content_type }}">{{ item.content_type }}</div>
+
+            <!-- Thumbnail -->
+            <div class="card-thumbnail">
+                {% if item.thumbnail_url %}
+                <img src="{{ item.thumbnail_url }}" alt="{{ item.title or 'Thumbnail' }}">
+                {% else %}
+                <div class="card-thumbnail-placeholder">
+                    <div class="card-thumbnail-icon" style="background-color: {% if item.content_type == 'tweet' %}rgba(29,161,242,0.2); color: #1DA1F2{% elif item.content_type == 'youtube' %}rgba(255,0,0,0.2); color: #FF0000{% elif item.content_type == 'article' %}rgba(16,185,129,0.2); color: #10B981{% elif item.content_type == 'video' %}rgba(245,158,11,0.2); color: #F59E0B{% else %}rgba(139,92,246,0.2); color: #8B5CF6{% endif %};">
+                        {{ item.content_type[0]|upper }}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="card-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="card-body">
+                <h3 class="card-title">
+                    {{ item.title or (item.text[:60] + '...' if item.text and item.text|length > 60 else item.text) or 'Untitled' }}
+                </h3>
+
+                <div class="card-meta">
+                    <span class="card-author">{{ item.author or 'Unknown' }}</span>
+                    <span>{{ item.created_at.strftime('%b %d') }}</span>
+                </div>
+
+                {% if item.likes or item.retweets or item.views %}
+                <div class="card-metrics">
+                    {% if item.views %}
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        {{ item.views }}
+                    </span>
+                    {% endif %}
+                    {% if item.likes %}
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        {{ item.likes }}
+                    </span>
+                    {% endif %}
+                    {% if item.retweets %}
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                        {{ item.retweets }}
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Accent Line -->
+            <div class="card-accent {{ item.content_type }}"></div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+        <h2>No content found</h2>
+        <p>{% if selected_category or selected_type %}Try adjusting your filters or {% endif %}add some content to get started.</p>
+        <a href="{{ url_for('add') }}" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add Content
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

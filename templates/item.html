@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title or 'Content' }} - Marketing Hub{% endblock %}
+
+{% block content %}
+<!-- Sticky Header -->
+<div class="detail-header">
+    <a href="{{ url_for('browse') }}" class="btn btn-ghost btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        Back
+    </a>
+
+    <div class="detail-header-actions">
+        <button class="btn btn-ghost btn-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+        </button>
+        <form action="{{ url_for('delete_item', id=item.id) }}" method="post" style="display: inline;"
+              onsubmit="return confirm('Are you sure you want to delete this item?');">
+            <button type="submit" class="btn btn-danger btn-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+        </form>
+        <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            Open Original
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+        </a>
+    </div>
+</div>
+
+<div class="detail-content">
+    <!-- Meta & Title -->
+    <div class="detail-meta">
+        <span class="type-badge {{ item.content_type }}" style="position: static; backdrop-filter: none; background-color: hsl(var(--muted)); border: 1px solid hsl(var(--border));">
+            {{ item.content_type }}
+        </span>
+        <span class="text-sm text-muted flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            {{ item.created_at.strftime('%B %d, %Y') }}
+        </span>
+        <span class="category-tag">{{ item.category }}</span>
+    </div>
+
+    <h1 class="detail-title">{{ item.title or 'Untitled Content' }}</h1>
+
+    {% if item.author %}
+    <div class="detail-tags">
+        <span class="detail-tag">@{{ item.author }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Thumbnail -->
+    {% if item.thumbnail_url %}
+    <div class="detail-thumbnail">
+        <img src="{{ item.thumbnail_url }}" alt="{{ item.title or 'Thumbnail' }}">
+    </div>
+    {% endif %}
+
+    <!-- Content Grid -->
+    <div class="detail-grid">
+        <!-- Main Content -->
+        <div class="space-y-6">
+            {% if item.text %}
+            <div>
+                <h3 class="section-label mb-4">
+                    {% if item.content_type == 'youtube' %}Transcript{% else %}Content{% endif %}
+                </h3>
+                <div class="detail-transcript">{{ item.text }}</div>
+            </div>
+            {% else %}
+            <div class="detail-sidebar-card">
+                <p class="text-muted">No transcript available for this content. Click 'Open Original' to view the source material.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            {% if item.likes or item.retweets or item.views %}
+            <div class="detail-sidebar-card">
+                <h4>Performance</h4>
+                <div class="metrics-grid">
+                    {% if item.views %}
+                    <div class="metric-item">
+                        <div class="value">{{ item.views }}</div>
+                        <div class="label">Views</div>
+                    </div>
+                    {% endif %}
+                    {% if item.likes %}
+                    <div class="metric-item">
+                        <div class="value">{{ item.likes }}</div>
+                        <div class="label">Likes</div>
+                    </div>
+                    {% endif %}
+                    {% if item.retweets %}
+                    <div class="metric-item">
+                        <div class="value">{{ item.retweets }}</div>
+                        <div class="label">Retweets</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="detail-sidebar-card">
+                <h4>Author</h4>
+                <div class="author-card">
+                    <div class="author-avatar">{{ (item.author or '?')[0]|upper }}</div>
+                    <div class="author-info">
+                        <div class="name">{{ item.author or 'Unknown' }}</div>
+                        <div class="role">Content Creator</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-sidebar-card">
+                <h4>Source</h4>
+                <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="text-sm" style="color: hsl(var(--primary)); word-break: break-all;">
+                    {{ item.url }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

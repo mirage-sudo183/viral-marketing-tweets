@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Flask
+instance/
+
+# Node (sample app reference)
+node_modules/
+sample_app/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

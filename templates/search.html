@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Marketing Hub{% endblock %}
+
+{% block content %}
+<div class="page-container medium">
+    <div class="page-header">
+        <h1 class="heading-2">Search</h1>
+    </div>
+
+    <!-- Search Bar -->
+    <form action="{{ url_for('search') }}" method="get" class="command-bar mb-8">
+        <div class="command-bar-inner">
+            <svg class="command-bar-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search titles, content, authors..." autocomplete="off" autofocus>
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        </div>
+    </form>
+
+    {% if query %}
+    <p class="text-muted mb-6">
+        Found {{ items|length }} result{% if items|length != 1 %}s{% endif %} for "{{ query }}"
+    </p>
+
+    {% if items %}
+    <div class="content-grid">
+        {% for item in items %}
+        <a href="{{ url_for('view_item', id=item.id) }}" class="content-card">
+            <!-- Type Badge -->
+            <div class="type-badge {{ item.content_type }}">{{ item.content_type }}</div>
+
+            <!-- Thumbnail -->
+            <div class="card-thumbnail">
+                {% if item.thumbnail_url %}
+                <img src="{{ item.thumbnail_url }}" alt="{{ item.title or 'Thumbnail' }}">
+                {% else %}
+                <div class="card-thumbnail-placeholder">
+                    <div class="card-thumbnail-icon" style="background-color: {% if item.content_type == 'tweet' %}rgba(29,161,242,0.2); color: #1DA1F2{% elif item.content_type == 'youtube' %}rgba(255,0,0,0.2); color: #FF0000{% elif item.content_type == 'article' %}rgba(16,185,129,0.2); color: #10B981{% elif item.content_type == 'video' %}rgba(245,158,11,0.2); color: #F59E0B{% else %}rgba(139,92,246,0.2); color: #8B5CF6{% endif %};">
+                        {{ item.content_type[0]|upper }}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="card-overlay">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="card-body">
+                <h3 class="card-title">
+                    {{ item.title or (item.text[:60] + '...' if item.text and item.text|length > 60 else item.text) or 'Untitled' }}
+                </h3>
+
+                <div class="card-meta">
+                    <span class="card-author">{{ item.author or 'Unknown' }}</span>
+                    <span>{{ item.created_at.strftime('%b %d') }}</span>
+                </div>
+            </div>
+
+            <!-- Accent Line -->
+            <div class="card-accent {{ item.content_type }}"></div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <h2>No results found</h2>
+        <p>Try different search terms or <a href="{{ url_for('browse') }}" style="color: hsl(var(--primary));">browse all content</a>.</p>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Search Tips -->
+    <div class="detail-sidebar-card">
+        <h4>Search Tips</h4>
+        <div class="resource-list">
+            <div class="resource-item" style="cursor: default;">
+                <div class="resource-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-title">Search by keywords</div>
+                    <div class="resource-meta"><span>Find content by title, text, or author</span></div>
+                </div>
+            </div>
+            <div class="resource-item" style="cursor: default;">
+                <div class="resource-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-title">YouTube transcripts</div>
+                    <div class="resource-meta"><span>Transcripts are fully searchable</span></div>
+                </div>
+            </div>
+            <div class="resource-item" style="cursor: default;">
+                <div class="resource-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-title">Marketing tactics</div>
+                    <div class="resource-meta"><span>Try "FOMO", "social proof", "hook"</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
